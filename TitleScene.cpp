@@ -1,33 +1,42 @@
-/**/
 #include"TitleScene.h"
 #include "Player.h"
 #include "MapChipField.h"
+#include "Skydome.h"
 
 using namespace KamataEngine;
-
-
-void TitleScene::Initialize()
+// 初期化
+void TitleScene::Initialize() 
 {
-	//3Dモデルの生成
-	model_ = Model::CreateFromOBJ("titleFont");
-	//modelPlayer_ = Model::CreateFromOBJ("player");
-	//カメラの初期化
+	// 3Dモデルの生成
+	//model_ = Model::CreateFromOBJ("titleFont02");
+	//modelTitle_UI_ = Model::CreateFromOBJ("Title_UI");
+
+	// modelPlayer_ = Model::CreateFromOBJ("Player03");
+	//  3Dモデルの生成
+
+	// スカイドームの生成
+	modelskydome_ = Model::CreateFromOBJ("skydome", true);
+	skydome_ = new Skydome();
+
+	// スカイドームの初期化
+	skydome_->Initialize(modelskydome_, textureHandle_, &camera_);
+
+	
+
+	// カメラの初期化
 	camera_.Initialize();
-	//ワールド変換の初期化
+	// ワールド変換の初期化
 	worldTransform_.Initialize();
 	worldTransformPlayer_.Initialize();
 
-
-
-
-	//フェード
+	// フェード
 	fade_ = new Fade();
 	fade_->Initialize();
 	fade_->Start(Fade::Status::FadeIn, 1.0f);
-
 }
 
-void TitleScene::Update()
+// 更新
+void TitleScene::Update() 
 {
 
 	switch (phase_)
@@ -36,13 +45,26 @@ void TitleScene::Update()
 		// タイトルシーンの終了条件
 		if (Input::GetInstance()->PushKey(DIK_SPACE))
 		{
-			//フェードアウト開始
+			// フェードアウト開始
 			phase_ = Phase::kFadeOut;
 			fade_->Start(Fade::Status::FadeOut, 1.0f);
+
+			finished_ = true;
 		}
+
+		// Tを押してチュートリアルシーンへ分岐
+		if (Input::GetInstance()->PushKey(DIK_E))
+		{
+			// フェードアウト開始
+			phase_ = Phase::kFadeOut;
+			fade_->Start(Fade::Status::FadeOut, 1.0f);
+
+			finished2_ = true;
+		}
+
 		break;
 	case Phase::kFadeIn:
-		//フェード
+		// フェード
 		fade_->Update();
 		if (fade_->IsFinished())
 		{
@@ -61,20 +83,23 @@ void TitleScene::Update()
 
 	/*
 	// タイトルシーンの終了条件
-	if (Input::GetInstance()->PushKey(DIK_SPACE)) 
+	if (Input::GetInstance()->PushKey(DIK_SPACE))
 	{
-		finished_ = true;
+	    finished_ = true;
 	}
 	// フェード
 	fade_->Update();
-    */
+	*/
 	/*
 	// 自キャラの更新
 	player_->Update();
-    */
+	*/
+
+	skydome_->Update();
 }
 
-void TitleScene::Draw() 
+// 描画
+void TitleScene::Draw()
 {
 	// DirectXCommonインスタンスの取得
 	DirectXCommon* dxCommon = DirectXCommon::GetInstance();
@@ -82,9 +107,15 @@ void TitleScene::Draw()
 	// 3Dモデル描画前処理
 	Model::PreDraw(dxCommon->GetCommandList());
 
-	//ここに3Dモデルインスタンスの描画処理を記述する
-	model_->Draw(worldTransform_, camera_);
-	//modelPlayer_->Draw(worldTransformPlayer_, camera_);
+	// ここに3Dモデルインスタンスの描画処理を記述する
+	//model_->Draw(worldTransform_, camera_);
+
+
+	
+	//modelTitle_UI_->Draw(worldTransform_, camera_);
+	// modelPlayer_->Draw(worldTransformPlayer_, camera_);
+
+	modelskydome_->Draw(worldTransformPlayer_, camera_);
 
 	// 3Dモデル描画後処理
 	Model::PostDraw();
@@ -92,12 +123,15 @@ void TitleScene::Draw()
 	fade_->Draw();
 }
 
+// デストラクタ
 TitleScene::~TitleScene()
 {
-	//モデル 
+	// モデル
 	delete model_;
-	//delete modelPlayer_;
-	// フェード
+	//delete modelTitle_UI_;
+	// delete modelPlayer_;
+	//  フェード
 	delete fade_;
 
+	delete skydome_;
 }
